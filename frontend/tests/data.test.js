@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createDemo } from '../src/demo.js';
+import { recordId, genres, filterMovies, formatRating, formatDate } from '../src/data.js';
+test('normalizes movie records, ratings and timestamps',()=>{
+  assert.equal(recordId({_id:{$oid:'abc'}}),'abc');
+  assert.equal(recordId({title:'No ID'}),'');
+  assert.deepEqual(genres({genres:'Drama|Comedy'}),['Drama','Comedy']);
+  assert.deepEqual(genres({genre:['Drama','Mystery']}),['Drama','Mystery']);
+  assert.equal(formatRating(null),'—');
+  assert.equal(formatRating(4.567),'4.6');
+  assert.equal(formatDate(1700000000),formatDate(1700000000000));
+});
+test('fictional catalogue, filtering, details, ranking and deletion',async()=>{
+  const request=createDemo();
+  const movies=await request('/movies');
+  assert.equal(movies.length,8);
+  assert.equal(filterMovies(movies,'Quiet','Drama').length,1);
+  assert.equal(filterMovies(movies,'missing','').length,0);
+  const detail=await request('/details/movies/'+movies[0]._id);
+  assert.equal(detail.movie.title,'The Quiet Meridian');
+  assert.equal(detail.ratingCount,3);
+  assert.equal(detail.comments.length,2);
+  assert.equal(detail.averageRating,14/3);
+  const users=await request('/users');
+  const profile=await request('/details/users/'+users[0]._id);
+  assert.equal(profile.topRatings.length,5);
+  assert.equal(profile.topRatings[0].rating,5);
+  const ranking=await request('/movies/higher/10');
+  assert(ranking[0].avg_rating>=ranking.at(-1).avg_rating);
+  assert.deepEqual(await request('/users/'+users[0]._id,{method:'DELETE'}),{deletedCount:1});
+  assert.equal((await request('/users')).length,3);
+  await assert.rejects(request('/details/users/'+users[0]._id),/not found/);
+});
