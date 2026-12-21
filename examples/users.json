@@ -1,0 +1,20 @@
+[
+  {
+    "_id": {
+      "$oid": "650000000000000000000002"
+    },
+    "name": "Demo User",
+    "gender": "F",
+    "age": 30,
+    "occupation": "educator",
+    "movies": [
+      {
+        "movieid": {
+          "$oid": "650000000000000000000001"
+        },
+        "rating": 5,
+        "timestamp": 1700000000
+      }
+    ]
+  }
+]
