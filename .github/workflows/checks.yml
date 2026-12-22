@@ -6,6 +6,11 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,3 +26,26 @@ jobs:
         working-directory: backend
       - run: npm test
         working-directory: backend
+      - name: Check the API against a disposable MongoDB instance
+        working-directory: backend
+        env:
+          DB_LINK: mongodb://127.0.0.1:27017
+        run: |
+          node --input-type=module <<'JS'
+          import { MongoClient, BSON } from 'mongodb'
+          import { readFileSync } from 'node:fs'
+          const client = new MongoClient(process.env.DB_LINK)
+          try {
+            for (const name of ['movies', 'users', 'comments']) {
+              const records = BSON.EJSON.parse(readFileSync('../examples/' + name + '.json', 'utf8'))
+              await client.db('ADADProject').collection(name).insertMany(records)
+            }
+          } finally {
+            await client.close()
+          }
+          JS
+          node app.js &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/movies | jq -e '.[0].title == "Demo Movie"'
+          curl -fsS http://127.0.0.1:3000/details/movies/650000000000000000000001 | jq -e '.averageRating == 5 and .ratingCount == 1 and (.comments | length) == 1'

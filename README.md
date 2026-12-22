@@ -113,7 +113,7 @@ npm ci
 npm test
 ```
 
-The frontend tests verify data normalization, the fictitious catalogue, filtering, details, rankings and in-memory deletion. The backend tests exercise the new Express detail endpoints over HTTP using in-memory MongoDB collection doubles; they verify the requested query structure, response shapes and error statuses without contacting a database. Browser smoke checks in Chromium also passed catalogue search, detail navigation, confirmed demo deletion, rankings, local API mode with intercepted HTTP fixtures, and mobile layout without horizontal overflow or JavaScript page errors.
+The frontend tests verify data normalization, the fictitious catalogue, filtering, details, rankings and in-memory deletion. GitHub Actions also starts a disposable MongoDB 8.0 instance, imports the three fictitious example collections and checks the catalogue, rating and comment through the running API. The backend uses version 8 of the MongoDB Node.js driver. The backend unit tests exercise the new Express detail endpoints over HTTP using in-memory MongoDB collection doubles; they verify the requested query structure, response shapes and error statuses without contacting a database. Browser smoke checks in Chromium also passed catalogue search, detail navigation, confirmed demo deletion, rankings, local API mode with intercepted HTTP fixtures, and mobile layout without horizontal overflow or JavaScript page errors.
 
 ## Scope and limitations
 
@@ -121,7 +121,7 @@ The frontend tests verify data normalization, the fictitious catalogue, filterin
 - Original route logic is preserved; the server listens on loopback only. Added read-only view endpoints and fictitious data examples. The rebuilt frontend uses new styling, local demo data and working navigation; no original frontend source or third-party assets are claimed. The blockchain transaction link visible in some code captures was not reconstructed because the required implementation was not available.
 - Authentication, comprehensive input validation, correct historical error status handling and dependency hardening were not implemented to production standards. Do not deploy the recovered API publicly. The original user deletion endpoint does not cascade to related comments.
 - The original database exports, dependency cache, academic report containing student identifiers, and private credentials were excluded.
-- End-to-end testing against a real MongoDB server and the original dataset has not been performed. The demo and mock-backed route checks do not replace that verification. The catalogue search filters the loaded records, not the entire database.
+- The original dataset has not been tested with the reconstructed frontend. The integration check covers only the fictitious example records. The catalogue search filters the loaded records, not the entire database.
 - The team agreed to share this project as part of this portfolio. The historical screenshots document the original interface. Third-party artwork belongs to its respective owners. No additional reuse license is granted.
 
 ## Credits
