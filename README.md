@@ -122,7 +122,7 @@ The frontend tests verify data normalization, the fictitious catalogue, filterin
 - Authentication, comprehensive input validation, correct historical error status handling and dependency hardening were not implemented to production standards. Do not deploy the recovered API publicly. The original user deletion endpoint does not cascade to related comments.
 - The original database exports, dependency cache, academic report containing student identifiers, and private credentials were excluded.
 - End-to-end testing against a real MongoDB server and the original dataset has not been performed. The demo and mock-backed route checks do not replace that verification. The catalogue search filters the loaded records, not the entire database.
-- No new reuse license is asserted. Group permission and historical screenshot asset rights should be reviewed before public release.
+- The team agreed to share this project as part of this portfolio. The historical screenshots document the original interface. Third-party artwork belongs to its respective owners. No additional reuse license is granted.
 
 ## Credits
 
